@@ -27,6 +27,7 @@ struct ContentView: View {
             Section {
                 NavigationLink(destination: LarpView(), label: { Text("Larp Jailbreak") })
                 NavigationLink(destination: FileBrowserView(), label: { Text("File Browser") })
+                NavigationLink(destination: SymbolBrowserView(), label: { Text("SF Symbols") })
             }
         }.navigationTitle("Expansion")
         Spacer()

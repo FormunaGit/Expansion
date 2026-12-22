@@ -17,7 +17,16 @@ let package = Package(
         ),
     ],
     targets: [
-        .target(name: "Expansion"),
-        .target(name: "ExpansionWidget"),
+        .target(
+            name: "Sandbox",
+            path: "Sources/Sandbox",
+            publicHeadersPath: "include",
+            linkerSettings: [
+                .linkedFramework("Foundation"),
+                .linkedFramework("FileProvider"),
+            ]
+        ),
+        .target(name: "Expansion", dependencies: ["Sandbox"]),
+        .target(name: "ExpansionWidget", dependencies: ["Sandbox"]),
     ]
 )
