@@ -1,0 +1,58 @@
+import SwiftUI
+
+struct SettingsView: View {
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    NavigationLink(
+                        destination: ApplicationsView(), label: { Text("Applications") })
+                    NavigationLink(
+                        destination: AppearanceView(), label: { Text("Appearance") })
+                } header: {
+                    Text("Settings")
+                }
+            }
+        }
+    }
+}
+
+struct ApplicationsView: View {
+    private let apps = NovaBoard.init().apps
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(0..<apps.count) { app in
+                    Text(apps[app].type.displayName)
+                }
+            } header: {
+                Text("Applications")
+            }
+        }
+    }
+}
+
+struct AppearanceView: View {
+    @AppStorage("selectedThemeID") private var selectedThemeID: String = Themes.all.first?.id ?? ""
+
+
+
+    var body: some View {
+        List {
+            Picker(selection: $selectedThemeID) {
+                ForEach(Themes.all) { theme in
+                    Text(theme.id).tag(theme.id)
+                }
+            } label: {
+                HStack {
+                    let theme = Themes.all.first(where: { $0.id == currentThemeID() })?.colors ?? Themes.all[0].colors
+                    Circle()
+                        .frame(width: 32, height: 32)
+                        .foregroundStyle(LinearGradient(colors: theme, startPoint: .top, endPoint: .bottom))
+                    Text("Theme")
+                }
+            }
+        }
+    }
+}

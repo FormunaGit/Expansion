@@ -1,0 +1,7 @@
+version: 1
+bundleID: com.formuna.Expansion
+product: Expansion
+# infoPath: Info/Info.plist
+extensions:
+  - product: ExpansionWidget
+    infoPath: Info/Widget.plist
