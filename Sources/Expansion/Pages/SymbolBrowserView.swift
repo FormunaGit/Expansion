@@ -99,6 +99,35 @@ final class SymbolCatalog: ObservableObject {
     }
 }
 
+enum SymbolRendering: String, CaseIterable, Identifiable {
+    case monochrome
+    case hierarchical
+    case multicolor
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .monochrome: return "Monochrome"
+        case .hierarchical: return "Duochrome"
+        case .multicolor: return "Color"
+        }
+    }
+
+    var mode: SymbolRenderingMode {
+        switch self {
+        case .monochrome: return .monochrome
+        case .hierarchical: return .hierarchical
+        case .multicolor: return .multicolor
+        }
+    }
+
+    // symbols without multicolor variant are monochrome so tint them in Color mode instead of leaving them white
+    var tint: Color {
+        self == .multicolor ? Color.accentColor : Color.primary
+    }
+}
+
 struct SymbolSelection: Identifiable {
     let name: String
     var id: String { name }
@@ -108,7 +137,8 @@ struct SymbolBrowserView: View {
     @StateObject private var catalog = SymbolCatalog()
     @State private var query = ""
     @State private var selection: SymbolSelection?
-    @State private var showAsList = false
+    @AppStorage("symbolBrowserShowAsList") private var showAsList = false
+    @AppStorage("symbolBrowserRendering") private var rendering: SymbolRendering = .monochrome
 
     private let columns = [GridItem(.adaptive(minimum: 88), spacing: 10)]
 
@@ -151,6 +181,18 @@ struct SymbolBrowserView: View {
         )
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Picker("Rendering", selection: $rendering) {
+                        ForEach(SymbolRendering.allCases) { mode in
+                            Text(mode.title).tag(mode)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "paintpalette")
+                }
+                .accessibilityLabel("Rendering mode")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showAsList.toggle()
                 } label: {
@@ -163,7 +205,7 @@ struct SymbolBrowserView: View {
             catalog.load()
         }
         .sheet(item: $selection) { item in
-            SymbolDetailView(name: item.name)
+            SymbolDetailView(name: item.name, rendering: rendering)
         }
     }
 
@@ -197,6 +239,8 @@ struct SymbolBrowserView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: name)
+                                .symbolRenderingMode(rendering.mode)
+                                .foregroundStyle(rendering.tint)
                                 .font(.system(size: 20))
                                 .frame(width: 30)
                             Text(name)
@@ -222,6 +266,8 @@ struct SymbolBrowserView: View {
     private func cell(_ name: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: name)
+                .symbolRenderingMode(rendering.mode)
+                .foregroundStyle(rendering.tint)
                 .font(.system(size: 24))
                 .frame(height: 32)
             Text(name)
@@ -242,6 +288,7 @@ struct SymbolBrowserView: View {
 
 struct SymbolDetailView: View {
     let name: String
+    let rendering: SymbolRendering
     @Environment(\.dismiss) private var dismiss
     @State private var copied = false
 
@@ -249,6 +296,8 @@ struct SymbolDetailView: View {
         NavigationStack {
             VStack(spacing: 20) {
                 Image(systemName: name)
+                    .symbolRenderingMode(rendering.mode)
+                    .foregroundStyle(rendering.tint)
                     .font(.system(size: 96))
                     .frame(maxWidth: .infinity)
                     .frame(height: 200)

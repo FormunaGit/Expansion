@@ -545,6 +545,7 @@ struct FileBrowserView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .contentMargins(.top, 0, for: .scrollContent)
             .overlay {
                 if model.loading {
                     ProgressView()
@@ -658,7 +659,8 @@ struct FileBrowserView: View {
             }
         }
         .padding(.horizontal)
-        .padding(.vertical, 8)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
     }
 
     private var modalTitle: String {

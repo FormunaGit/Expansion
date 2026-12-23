@@ -61,20 +61,25 @@ struct LarpView: View {
         copyright 1902-2027 formunaTM or sumn idk
         """
 
+    @State private var logID = 0
+    @State private var wiped = false
+
     var body: some View {
         VStack {
             Text("FORMBREAK").bold().foregroundColor(.green).font(.system(size: 24))
             Text("iOS 27.4DB2 / iPhone Quadro 22 (A45 Pro)").foregroundColor(.gray).font(
                 .system(size: 12))
-            LogView()
+            if !wiped {
+                LogView().id(logID)
+            }
             HStack {
-                Button(action: {}) {
+                Button(action: { wiped = true }) {
                     Text("JAILBREAK")
                         .padding()
                         .foregroundColor(.green)
                         .glassEffect(.regular)
                 }
-                Button(action: {}) {
+                Button(action: { logID += 1 }) {
                     Text("RESPRING")
                         .padding()
                         .foregroundColor(.yellow)
@@ -88,5 +93,11 @@ struct LarpView: View {
                 .font(.system(size: 12))
         }
         .padding()
+        .fullScreenCover(isPresented: $wiped) {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                Text("dude thought lmaoo")
+            }
+        }
     }
 }
