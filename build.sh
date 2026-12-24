@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build the app, write its App Intents index, then sign the bundle.
 set -euo pipefail
-cd "$(dirname "$(readlink -f "$0")")"
+cd "$(dirname "$0")"
 
 ARGS=()
 MAKE_IPA=0
@@ -41,10 +41,16 @@ echo "==> Building $MODULE"
 xtool dev build "$@"
 
 APP="xtool/$MODULE.app"
-CV_DIR="xtool/.xtool-tmp/DerivedData/Intermediates.noindex/$MODULE.build/$CONFIG-iphoneos/$MODULE-t.build/Objects-normal/arm64"
-mapfile -t CV < <(find "$CV_DIR" -name '*.swiftconstvalues' 2>/dev/null | sort)
+CV_ROOT="xtool/.xtool-tmp/DerivedData/Intermediates.noindex/$MODULE.build"
+CV_DIR=$(find "$CV_ROOT" -type d -path "*/$CONFIG-iphoneos/$MODULE-t.build/Objects-normal/arm64" 2>/dev/null | head -n 1)
+CV=()
+if [ -n "$CV_DIR" ]; then
+  while IFS= read -r f; do
+    [ -n "$f" ] && CV+=("$f")
+  done < <(find "$CV_DIR" -name '*.swiftconstvalues' 2>/dev/null | sort)
+fi
 [ ${#CV[@]} -gt 0 ] || {
-  echo "error: no .swiftconstvalues files in $CV_DIR" >&2
+  echo "error: no .swiftconstvalues files under $CV_ROOT" >&2
   exit 1
 }
 
@@ -61,7 +67,11 @@ python3 Tools/AppIntents/appintents-gen.py \
 }
 
 echo "==> Signing $APP"
-xtool _emulate codesign --force --sign - "$APP"
+if [ "$(uname -s)" = Darwin ]; then
+  codesign --force --deep --sign - "$APP"
+else
+  xtool _emulate codesign --force --sign - "$APP"
+fi
 
 if [ "$MAKE_IPA" = 1 ]; then
   IPA="xtool/$MODULE.ipa"

@@ -1,0 +1,96 @@
+name: Stable release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: stable
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  stable:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check if version number changed
+        id: check
+        run: |
+          python3 - <<'PY'
+          import os, plistlib, subprocess
+
+          def version(text):
+              data = plistlib.loads(text)
+              return (
+                  data.get("CFBundleShortVersionString", ""),
+                  data.get("CFBundleVersion", ""),
+              )
+
+          with open("Info/Info.plist", "rb") as f:
+              new = version(f.read())
+
+          changed = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+          before = os.environ.get("BEFORE", "")
+          if before and set(before) != {"0"}:
+              try:
+                  old_text = subprocess.check_output(
+                      ["git", "show", f"{before}:Info/Info.plist"],
+                      stderr=subprocess.DEVNULL,
+                  )
+                  old = version(old_text)
+                  print("Old version:", old)
+                  changed = old != new
+              except subprocess.CalledProcessError:
+                  changed = True
+          else:
+              changed = True
+
+          print("New version:", new)
+          print("Changed:", changed)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"changed={'true' if changed else 'false'}\n")
+              out.write(f"version={new[0]}\n")
+          PY
+        env:
+          BEFORE: ${{ github.event.before }}
+
+      - name: Install xtool
+        if: steps.check.outputs.changed == 'true'
+        run: brew install xtool-org/tap/xtool@beta
+
+      - name: Build Expansion
+        if: steps.check.outputs.changed == 'true'
+        run: ./build.sh -c release -i
+
+      - name: Make AltStore source
+        if: steps.check.outputs.changed == 'true'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          python3 Tools/AltStore/make-source.py \
+            --index index.json \
+            --ipa xtool/Expansion.ipa \
+            --version "$VERSION" \
+            --download-url "https://github.com/${{ github.repository }}/releases/download/v$VERSION/Expansion.ipa" \
+            --out altstore-index.json
+
+      - name: Create stable release
+        if: steps.check.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" xtool/Expansion.ipa altstore-index.json --clobber
+          else
+            gh release create "v$VERSION" xtool/Expansion.ipa altstore-index.json \
+              --title "Expansion $VERSION" \
+              --notes "Stable release $VERSION"
+          fi

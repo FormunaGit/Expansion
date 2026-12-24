@@ -1,0 +1,42 @@
+name: Nightly
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install xtool
+        run: brew install xtool-org/tap/xtool@beta
+
+      - name: Build Expansion
+        run: ./build.sh -c release -i
+
+      - name: Set version to 0.0.0
+        run: bash Tools/nightly-version.sh xtool/Expansion.ipa 0.0.0
+
+      - name: Update nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release upload nightly xtool/Expansion.ipa --clobber
+          else
+            gh release create nightly xtool/Expansion.ipa \
+              --prerelease \
+              --title "Nightly" \
+              --notes "Nightly build of Expansion" \
+              --target "${{ github.sha }}"
+          fi
