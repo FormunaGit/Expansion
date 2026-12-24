@@ -24,19 +24,36 @@ jobs:
       - name: Build Expansion
         run: ./build.sh -c release -i
 
-      - name: Set version to 0.0.0
-        run: bash Tools/nightly-version.sh xtool/Expansion.ipa 0.0.0
+      # version needs to go up on every run so it shows the update
+      - name: Set nightly version
+        id: version
+        run: |
+          VERSION="0.0.${{ github.run_number }}"
+          bash Tools/nightly-version.sh xtool/Expansion.ipa "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Make AltStore source
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 Tools/AltStore/make-source.py \
+            --index index.json \
+            --ipa xtool/Expansion.ipa \
+            --version "$VERSION" \
+            --download-url "https://github.com/${{ github.repository }}/releases/download/nightly/Expansion.ipa" \
+            --out nightly-index.json \
+            --single
 
       - name: Update nightly release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view nightly >/dev/null 2>&1; then
-            gh release upload nightly xtool/Expansion.ipa --clobber
+            gh release upload nightly xtool/Expansion.ipa nightly-index.json --clobber
           else
-            gh release create nightly xtool/Expansion.ipa \
+            gh release create nightly xtool/Expansion.ipa nightly-index.json \
               --prerelease \
               --title "Nightly" \
-              --notes "Nightly build of Expansion" \
+              --notes "Nightly build of Expansion. Add this source to AltStore/SideStore/LiveContainer: https://github.com/${{ github.repository }}/releases/download/nightly/nightly-index.json" \
               --target "${{ github.sha }}"
           fi

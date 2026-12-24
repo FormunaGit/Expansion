@@ -12,6 +12,11 @@ def main():
     ap.add_argument("--version", required=True)
     ap.add_argument("--download-url", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--single",
+        action="store_true",
+        help="keep only this version in the source (for nightly)",
+    )
     args = ap.parse_args()
 
     with open(args.index, encoding="utf-8") as f:
@@ -32,8 +37,11 @@ def main():
         "minOSVersion": template.get("minOSVersion", "26"),
     }
 
-    versions = [v for v in versions if v.get("version") != args.version]
-    versions.insert(0, entry)
+    if args.single:
+        versions = [entry]
+    else:
+        versions = [v for v in versions if v.get("version") != args.version]
+        versions.insert(0, entry)
     app["versions"] = versions
 
     with open(args.out, "w", encoding="utf-8") as f:
