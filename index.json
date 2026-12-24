@@ -1,0 +1,35 @@
+{
+  "name": "Expansion Source",
+  "identifier": "com.formuna.Expansion",
+  "website": "https://stikdebug.xyz",
+  "subtitle": "Testing app.",
+  "description": "A testing app.",
+  "tintColor": "#3B86F7",
+  "iconURL": "https://github.com/StikDebug/StikDebug/blob/main/assets/StikDebug.png?raw=true",
+  "headerURL": "https://github.com/StikDebug/StikDebug/blob/main/assets/StikDebug.png?raw=true",
+  "apps": [
+    {
+      "name": "Expansion",
+      "bundleIdentifier": "com.formuna.Expansion",
+      "developerName": "Formuna",
+      "subtitle": "Testing app.",
+      "localizedDescription": "A testing app.",
+      "iconURL": "https://github.com/StikDebug/StikDebug/blob/main/assets/StikDebug.png?raw=true",
+      "tintColor": "#3B86F7",
+      "size": 60,
+      "screenshots": {},
+      "appPermissions": {},
+      "versions": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-24",
+          "localizedDescription": "A testing app.",
+          "downloadURL": "http://promethium:8099/xtool/Expansion.ipa",
+          "size": 605,
+          "minOSVersion": "26"
+        }
+      ]
+    }
+  ],
+  "news": []
+}

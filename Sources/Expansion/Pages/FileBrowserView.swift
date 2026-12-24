@@ -86,7 +86,6 @@ struct LoadOutcome: Sendable {
 final class FileExplorerModel: ObservableObject {
     static let containerRoot = "/private/var/mobile/Containers"
     static let mediaRoot = "/private/var/mobile/Media"
-    static let homeRoot = "/private/var/mobile"
 
     @Published var path: String = "/private/var/mobile/Containers/Data/Application"
     @Published var pathField: String = "/private/var/mobile/Containers/Data/Application"
@@ -489,7 +488,6 @@ struct FileBrowserView: View {
         ("App Data", "/private/var/mobile/Containers/Data/Application"),
         ("App Groups", "/private/var/mobile/Containers/Shared/AppGroup"),
         ("Media", "/private/var/mobile/Media"),
-        ("Home", "/private/var/mobile"),
         ("Library", "/private/var/mobile/Library"),
     ]
 
