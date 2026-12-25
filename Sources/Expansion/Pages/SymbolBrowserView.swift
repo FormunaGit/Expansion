@@ -305,7 +305,7 @@ struct SymbolDetailView: View {
                         Color(.secondarySystemBackground),
                         in: .rect(cornerRadius: cornerRad.platter))
                 Text(name)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.system(.body))
                     .multilineTextAlignment(.center)
                     .textSelection(.enabled)
                 Spacer()
